@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Power Reading Device Simulator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
+    h1 { font-size: 20px; }
+    .meter { border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin-bottom: 16px; max-width: 720px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid #eee; }
+    button { font-size: 12px; cursor: pointer; }
+    .on { color: green; } .off { color: #b00; }
+    code { background: #f3f3f3; padding: 1px 4px; }
+  </style>
+</head>
+<body>
+  <h1>Power Reading Device Simulator</h1>
+  <p>Device API base URL: <code id="base"></code> &middot; auth header <code>X-API-Key</code></p>
+  <div id="meters"></div>
+  <script>
+    document.getElementById('base').textContent = location.origin;
+    async function post(url) { await fetch(url, { method: 'POST' }); load(); }
+    async function load() {
+      const meters = await (await fetch('/sim/devices')).json();
+      document.getElementById('meters').innerHTML = meters.map(m => `
+        <div class="meter">
+          <b>${m.serialNumber}</b> (${m.model}) &middot; key <code>${m.apiKey}</code> &middot;
+          <span class="${m.online ? 'on' : 'off'}">${m.online ? 'ONLINE' : 'OFFLINE'}</span>
+          <button onclick="post('/sim/devices/${m.serialNumber}/online')">${m.online ? 'Take offline' : 'Bring online'}</button>
+          &middot; total ${m.totalPower} W
+          <table>
+            <tr><th>Channel</th><th>Appliance</th><th>Rated W</th><th>Relay</th><th></th></tr>
+            ${m.channels.map(c => `
+              <tr>
+                <td>${c.channel}</td><td>${c.label} <small style="color:#888">(${c.type})</small></td><td>${c.ratedPower}</td>
+                <td class="${c.state}">${c.state}</td>
+                <td>
+                  <button onclick="post('/sim/devices/${m.serialNumber}/channels/${c.channel}/toggle')">Toggle</button>
+                  <button onclick="post('/sim/devices/${m.serialNumber}/channels/${c.channel}/spike')">Spike 30s</button>
+                </td>
+              </tr>`).join('')}
+          </table>
+        </div>`).join('');
+    }
+    load(); setInterval(load, 2000);
+  </script>
+</body>
+</html>

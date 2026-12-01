@@ -1,0 +1,20 @@
+{
+  "name": "smart-energy-consumption-management",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Smart Energy Consumption Management System - first release (Sprints 1, 2 and 3)",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix simulator && npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently -n sim,api,web -c yellow,green,cyan \"npm run dev --prefix simulator\" \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "simulator": "npm start --prefix simulator",
+    "backend": "npm start --prefix backend",
+    "frontend": "npm run dev --prefix frontend",
+    "test": "node --test --test-reporter=spec --test-concurrency=1 tests/api.test.js",
+    "test:sprint1": "node --test --test-reporter=spec --test-concurrency=1 --test-name-pattern=Sprint.1 tests/api.test.js",
+    "test:sprint2": "node --test --test-reporter=spec --test-concurrency=1 --test-name-pattern=Sprint.2 tests/api.test.js",
+    "test:sprint3": "node --test --test-reporter=spec --test-concurrency=1 --test-name-pattern=Sprint.3 tests/api.test.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

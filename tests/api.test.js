@@ -367,11 +367,15 @@ describe('Sprint 3 – S7, S8, S9 Test the daily, monthly and yearly reports', (
   });
 
   it('creates the monthly report with one value per day', async () => {
+    // last month is fully covered by the 60 days of generated history,
+    // so the test gives the same result on any day of the month
     const today = new Date();
-    const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const first = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const month = `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`;
+    const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     const r = (await api.get(`/buildings/${id}/reports/monthly?month=${month}`)).body;
-    assert.equal(r.series.length, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate());
-    assert.equal(r.daysWithData, today.getDate());
+    assert.equal(r.series.length, days);
+    assert.equal(r.daysWithData, days);
     const sum = r.series.reduce((s, d) => s + (d.kwh || 0), 0);
     assert.ok(Math.abs(sum - r.totalKwh) < 0.05);
     assert.ok(r.highestDay && r.previousKwh > 0);
